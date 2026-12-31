@@ -37,13 +37,13 @@ export const heroSlides: HeroSlide[] = [
   {
     id: 'brand',
     type: 'brand',
-    label: 'Brand Strategy & Creative Agency · Miami Beach & New York',
+    label: 'Branding, Messaging & Creative Agency · Miami Beach & New York',
     title: 'Design with',
     titleAccent: 'Purpose.',
-    description: 'Strategic brand positioning and creative execution for growth-stage companies. Built on 20 years of experience shaping brands that command attention and generate results.',
+    description: 'Branding and messaging, with the creative execution to carry them, for growth-stage companies. Built on 20 years of experience shaping brands that command attention and generate results.',
     ctas: [
       { text: 'Schedule a Discovery Call', to: '/contact', style: 'primary' },
-      { text: 'View Packages & Pricing', to: '/creative-services', style: 'secondary' },
+      { text: 'View Creative Services', to: '/creative-services', style: 'secondary' },
     ],
     background: {
       color: '#111111',

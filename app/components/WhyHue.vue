@@ -51,7 +51,7 @@ const defaultPoints: WhyPoint[] = [
   },
   {
     title: 'End-to-end capability. Zero handoffs.',
-    body: 'Brand strategy, creative direction, UX/UI, web development, SEO, print production, video — every competency lives in-house. You work directly with senior principals from kickoff through launch.',
+    body: 'Brand strategy, messaging, creative direction, UX/UI, web development, SEO, print production, video — every competency lives in-house. You work directly with senior principals from kickoff through launch.',
   },
   {
     title: 'Built for business outcomes.',

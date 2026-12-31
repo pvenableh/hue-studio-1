@@ -68,6 +68,44 @@ export interface DirectusService {
   featured_image: string | null
 }
 
+/** Editable copy for /creative-services — the `page_services` singleton. */
+export interface DirectusServicesPage {
+  id: number
+  status: string
+  title: string | null
+  description: string | null
+  seo: { title?: string | null; meta_description?: string | null } | null
+  show_pricing: boolean | null
+  hero_label: string | null
+  hero_headline: string | null
+  hero_emphasis: string | null
+  hero_subhead: string | null
+  hero_button_text: string | null
+  hero_button_link: string | null
+  hero_secondary_text: string | null
+  belief_label: string | null
+  belief_headline: string | null
+  belief_emphasis: string | null
+  belief_body: string | null
+  belief_steps: { text: string }[] | null
+  disciplines_label: string | null
+  disciplines_headline: string | null
+  disciplines_body: string | null
+  work_label: string | null
+  work_headline: string | null
+  work_body: string | null
+  work_link_text: string | null
+  ways_label: string | null
+  ways_headline: string | null
+  ways_body: string | null
+  ways_to_work: { title: string; body?: string | null; steps?: { title: string; body: string }[] | null }[] | null
+  cta_label: string | null
+  cta_headline: string | null
+  cta_body: string | null
+  cta_button_text: string | null
+  cta_button_link: string | null
+}
+
 export interface DirectusBeforeAndAfter {
   id: number
   title: string | null
@@ -484,6 +522,34 @@ export function useDirectus() {
     })
     const res = await directusFetch<{ data: DirectusService[] }>('items/services', params)
     return res.data ?? []
+  }
+
+  // Keep in step with page_services in server/utils/directusPublicSchema.ts and the Directus policy.
+  const SERVICES_PAGE_FIELDS = [
+    'id', 'status', 'title', 'description', 'seo', 'show_pricing',
+    'hero_label', 'hero_headline', 'hero_emphasis', 'hero_subhead',
+    'hero_button_text', 'hero_button_link', 'hero_secondary_text',
+    'belief_label', 'belief_headline', 'belief_emphasis', 'belief_body', 'belief_steps',
+    'disciplines_label', 'disciplines_headline', 'disciplines_body',
+    'work_label', 'work_headline', 'work_body', 'work_link_text',
+    'ways_label', 'ways_headline', 'ways_body', 'ways_to_work',
+    'cta_label', 'cta_headline', 'cta_body', 'cta_button_text', 'cta_button_link',
+  ].join(',')
+
+  /**
+   * Editable copy for /creative-services. Returns null when the record is not
+   * published or cannot be read, so the page falls back to its built-in text.
+   */
+  async function fetchServicesPage(): Promise<DirectusServicesPage | null> {
+    try {
+      const params = new URLSearchParams({ fields: SERVICES_PAGE_FIELDS })
+      const res = await directusFetch<{ data: DirectusServicesPage | null }>('items/page_services', params)
+      const page = res.data
+      return page && !Array.isArray(page) && page.status === 'published' ? page : null
+    }
+    catch {
+      return null
+    }
   }
 
   /** Fetch "In the Studio" current / in-progress work items (CMS-managed) */
@@ -960,6 +1026,7 @@ export function useDirectus() {
     fetchIndustryByUrl,
     fetchIndustryPortfolio,
     fetchServices,
+    fetchServicesPage,
     fetchCurrentWork,
     fetchServiceByUrl,
     fetchServicePortfolio,

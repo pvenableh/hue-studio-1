@@ -140,7 +140,8 @@ if (!service.value) throw createError({ statusCode: 404, statusMessage: 'Service
 
 const [{ data: portfolioItems }, { data: allServicesData }, { data: allIndustries }, { data: serviceCaseStudies }] = await Promise.all([
   useAsyncData(`service-portfolio-${slug}`, () => fetchServicePortfolio(service.value!.id)),
-  useAsyncData('services-all', () => fetchServices()),
+  // Only services with their own page: a published service without a URL has nowhere to link to.
+  useAsyncData('services-all', async () => (await fetchServices()).filter((svc) => svc.url)),
   useAsyncData('industries-all', () => fetchIndustries()),
   useAsyncData(`service-case-studies-${slug}`, () => fetchServiceCaseStudies(service.value!.id)),
 ])

@@ -160,10 +160,6 @@
             <span class="hue-label-sm mb-3">{{ String(i + 1).padStart(2, '0') }}</span>
             <h3 class="hue-display-md mb-1.5">{{ pkg.name }}</h3>
             <p class="mb-5 text-[0.875rem]" :class="pkg.featured ? 'text-white/50' : 'text-[var(--color-text-muted)]'">{{ pkg.tagline }}</p>
-            <div class="mb-6 flex items-baseline gap-2">
-              <span class="hue-price-label" :class="pkg.featured ? 'text-white/40' : ''">Starting at</span>
-              <span class="hue-price" :class="pkg.featured ? 'text-white' : ''">{{ pkg.price }}</span>
-            </div>
             <p class="mb-8 flex-1 text-[0.8125rem] leading-relaxed" :class="pkg.featured ? 'text-white/40' : 'text-[var(--color-text-secondary)]'">{{ pkg.bestFor }}</p>
             <NuxtLink to="/creative-services" :class="pkg.featured ? 'hue-btn-ghost' : 'hue-link'">
               Learn More
@@ -370,7 +366,8 @@ import { industries } from '~/data/industries'
 
 const { trackCtaClick, useScrollDepthTracker } = useTracking()
 const { fetchCaseStudies, fetchServices, assetUrl } = useDirectus()
-const { data: allServices } = await useAsyncData('home-services', () => fetchServices())
+// Only services with their own page: a published service without a URL has nowhere to link to.
+const { data: allServices } = await useAsyncData('home-services', async () => (await fetchServices()).filter((svc) => svc.url))
 const { data: caseStudies } = await useAsyncData('home-case-studies', () => fetchCaseStudies({ limit: 5, featured: true }))
 const activeCaseStudy = ref(0)
 
@@ -384,11 +381,11 @@ function csHomeImage(cs: any): string | null {
 }
 
 useSeoMeta({
-  title: 'Hue — Brand Strategy & Creative Execution | Miami Beach & New York',
-  description: 'Strategic brand positioning and creative execution for growth-stage companies, government agencies, and mission-driven organizations. Woman-owned. Founded 2005. Miami Beach & New York.',
+  title: 'Hue — Branding, Messaging & Creative Execution | Miami Beach & New York',
+  description: 'Branding, messaging and creative execution for growth-stage companies, government agencies, and mission-driven organizations. Woman-owned. Founded 2005. Miami Beach & New York.',
 })
 
-defineOgImage({ component: 'HueOg', props: { title: 'Hue Creative Marketing', description: 'Brand strategy, digital experience, and creative execution for growth-stage companies.' } })
+defineOgImage({ component: 'HueOg', props: { title: 'Hue Creative Marketing', description: 'Branding, messaging, digital experience, and creative execution for growth-stage companies.' } })
 
 const featuredIndustries = industries.slice(0, 4)
 

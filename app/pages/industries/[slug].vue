@@ -145,7 +145,8 @@ const [{ data: portfolioItems }, { data: allIndustries }, { data: industryCaseSt
   useAsyncData('industries-all', () => fetchIndustries()),
   useAsyncData(`industry-case-studies-${slug}`, () => fetchIndustryCaseStudies(industry.value!.id)),
   useAsyncData(`industry-featured-work-${slug}`, () => fetchIndustryFeaturedWork(industry.value!.id)),
-  useAsyncData('services-all', () => fetchServices()),
+  // Only services with their own page: a published service without a URL has nowhere to link to.
+  useAsyncData('services-all', async () => (await fetchServices()).filter((svc) => svc.url)),
 ])
 
 /** Portfolio items linked to this industry (parent items as they appear in Directus) */

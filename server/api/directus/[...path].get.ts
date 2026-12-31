@@ -125,6 +125,13 @@ export default defineEventHandler(async (event) => {
 
   const query = buildQuery(collection, new URLSearchParams(rawQuery))
 
+  // A singleton has no ids and ignores filters, so its status is checked after the read.
+  if (collection.singleton) {
+    if (id) throw notFound()
+    const fields = new Set(query.get('fields')!.split(','))
+    query.set('fields', [...fields.add('status')].join(','))
+  }
+
   // Single-item reads go through the list endpoint so the forced filters apply.
   if (id) {
     query.set('filter[id][_eq]', id)
@@ -158,6 +165,12 @@ export default defineEventHandler(async (event) => {
     if (status === 400) throw badRequest('Invalid query')
     if (status === 401 || status === 403 || status === 404) throw notFound()
     throw createError({ statusCode: 502, statusMessage: 'Bad Gateway' })
+  }
+
+  if (collection.singleton) {
+    const item = res?.data as unknown
+    if (!item || typeof item !== 'object' || Array.isArray(item) || (item as any).status !== 'published') throw notFound()
+    return { data: item }
   }
 
   let data = Array.isArray(res?.data) ? res.data : []

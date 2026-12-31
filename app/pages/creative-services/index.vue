@@ -1,451 +1,335 @@
 <template>
   <div>
-    <!-- Hero -->
-    <section class="hue-section relative overflow-x-clip px-2 md:px-6 py-28 md:py-36">
-      <SectionWatermark word="Services"  />
+    <!-- 1 · Hero -->
+    <section class="hue-section relative overflow-x-clip px-5 md:px-6 py-24 md:py-36">
+      <SectionWatermark word="Message" />
       <div class="hue-container relative">
-        <p ref="heroLabel" class="hue-label mb-5 opacity-0">Creative Services</p>
-        <h1 ref="heroTitle" class="hue-display-xl max-w-3xl opacity-0">
-          Every service built<br>around one goal:<br>
-          <span style="font-family:var(--font-editorial);font-style:italic;">Your growth.</span>
-        </h1>
+        <p ref="heroLabel" class="hue-label mb-5 opacity-0">{{ copy.hero_label }}</p>
+        <h1 ref="heroTitle" class="hue-display-xl max-w-3xl whitespace-pre-line opacity-0">{{ copy.hero_headline }} <span style="font-family:var(--font-editorial);font-style:italic;">{{ copy.hero_emphasis }}</span></h1>
         <p ref="heroSub" class="mt-7 max-w-lg text-[1.0625rem] leading-relaxed text-[var(--color-text-muted)] opacity-0">
-          We don't sell deliverables. We solve business problems — then build the brand system, digital presence, and creative materials to make the solution stick.
+          {{ copy.hero_subhead }}
         </p>
-      </div>
-    </section>
-
-    <!-- Stats strip -->
-    <section class="hue-section-dark px-2 md:px-6 py-8">
-      <div class="hue-container grid grid-cols-2 gap-6 sm:grid-cols-4">
-        <div v-for="s in stats" :key="s.label" class="text-center">
-          <p class="hue-editorial-lg text-white">{{ s.value }}</p>
-          <p class="hue-label-sm mt-1 text-white/40">{{ s.label }}</p>
+        <div ref="heroCta" class="mt-9 flex flex-col items-start gap-5 opacity-0 sm:flex-row sm:items-center">
+          <NuxtLink :to="copy.hero_button_link" class="hue-btn" @click="trackCtaClick(copy.hero_button_text, 'services_hero')">
+            {{ copy.hero_button_text }}
+            <Icon name="lucide:arrow-right" class="size-3.5" />
+          </NuxtLink>
+          <a href="#work" class="hue-link">
+            {{ copy.hero_secondary_text }}
+            <Icon name="lucide:arrow-down" class="size-3.5" />
+          </a>
         </div>
       </div>
     </section>
 
-    <!-- Packages -->
-    <section id="packages" class="hue-section relative overflow-x-clip px-2 md:px-6 py-24 md:py-32">
-      <SectionWatermark word="Packages"  />
-      <div class="hue-container relative">
-        <div class="mb-14 text-center">
-          <p class="hue-label mb-3">Packages</p>
-          <h2 class="hue-display-lg">Three tiers. One goal.</h2>
-          <p class="mx-auto mt-4 max-w-md hue-body">
-            Fixed-scope engagements designed to deliver measurable outcomes. Every package includes strategy, not just execution.
-          </p>
-        </div>
-
-        <div class="grid gap-5 lg:grid-cols-3">
-          <div
-            v-for="(pkg, i) in packages"
-            :key="pkg.id"
-            :ref="(el) => { if (el) packageCardRefs[i] = el as HTMLElement }"
-            class="hue-card reveal flex flex-col"
-            :class="{ 'hue-card-featured': pkg.featured }"
-            :style="{ transitionDelay: `${i * 80}ms` }"
-          >
-            <div class="border-b px-8 pb-8 pt-9"
-              :class="pkg.featured ? 'border-white/10' : 'border-[var(--silk)]'"
+    <!-- 2 · The messaging belief -->
+    <section class="hue-section-alt px-5 md:px-6 py-20 md:py-32">
+      <div class="hue-container">
+        <div class="grid gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
+          <div>
+            <p class="hue-label mb-3">{{ copy.belief_label }}</p>
+            <h2 class="hue-display-lg whitespace-pre-line reveal">{{ copy.belief_headline }} <span style="font-family:var(--font-editorial);font-style:italic;">{{ copy.belief_emphasis }}</span></h2>
+          </div>
+          <div class="space-y-5">
+            <p
+              v-for="(paragraph, i) in beliefParagraphs"
+              :key="i"
+              class="hue-body-lg reveal"
+              :class="i ? `reveal-delay-${Math.min(i, 2)}` : ''"
             >
-              <span class="hue-label-sm">{{ String(i + 1).padStart(2, '0') }}</span>
-              <h3 class="hue-display-md mt-3 mb-1">{{ pkg.name }}</h3>
-              <p class="text-[0.875rem]" :class="pkg.featured ? 'text-white/45' : 'text-[var(--color-text-muted)]'">{{ pkg.tagline }}</p>
-              <div class="mt-5 flex items-baseline gap-2">
-                <span class="hue-price-label" :class="pkg.featured ? 'text-white/30' : ''">Starting at</span>
-                <span class="hue-price" :class="pkg.featured ? 'text-white' : ''">{{ pkg.price }}</span>
-              </div>
-            </div>
-
-            <div class="flex-1 px-8 py-7 space-y-6">
-              <div v-for="group in pkg.groups" :key="group.title">
-                <p class="hue-label-sm mb-3" :class="pkg.featured ? 'text-white/40' : ''">{{ group.title }}</p>
-                <ul v-if="group.items.length" class="space-y-2">
-                  <li v-for="item in group.items" :key="item"
-                    class="flex items-start gap-2.5 text-[0.8125rem]"
-                    :class="pkg.featured ? 'text-white/50' : 'text-[var(--color-text-secondary)]'"
-                  >
-                    <span class="mt-2 block h-px w-3 shrink-0" :class="pkg.featured ? 'bg-white/20' : 'bg-[var(--silver)]'" />
-                    {{ item }}
-                  </li>
-                </ul>
-              </div>
-            </div>
-
-            <div class="border-t px-8 py-7" :class="pkg.featured ? 'border-white/10' : 'border-[var(--silk)]'">
-              <p class="mb-5 text-[0.8125rem] italic" :class="pkg.featured ? 'text-white/35' : 'text-[var(--grey)]'">{{ pkg.bestFor }}</p>
-              <NuxtLink to="/contact" :class="pkg.featured ? 'hue-btn-ghost' : 'hue-btn'">
-                Get Started
-                <Icon name="lucide:arrow-right" class="size-3.5" />
-              </NuxtLink>
-            </div>
+              {{ paragraph }}
+            </p>
           </div>
         </div>
+
+        <ol class="mt-14 grid gap-px overflow-hidden rounded-sm border border-[var(--silk)] bg-[var(--silk)] md:mt-20 md:grid-cols-3">
+          <li v-for="(step, i) in copy.belief_steps" :key="step.text" class="bg-white p-7 md:p-9">
+            <span class="hue-label-sm text-[var(--silver)]">{{ String(i + 1).padStart(2, '0') }}</span>
+            <p class="mt-4 text-[1.25rem] font-light leading-snug" style="font-family: var(--font-editorial);">{{ step.text }}</p>
+          </li>
+        </ol>
       </div>
     </section>
 
-    <!-- Custom Scope CTA -->
-    <section class="border-t border-[var(--silk)] bg-[var(--snow)] px-2 md:px-6 py-14">
-      <div class="hue-container flex flex-col items-center justify-between gap-6 md:flex-row">
-        <div>
-          <p class="hue-label mb-2">Need something custom?</p>
-          <p class="max-w-md text-[0.9375rem] text-[var(--color-text-muted)]">
-            Select exactly the services you need, see a visual scope with timeline and investment range — then request a tailored proposal.
+    <!-- 3 · Disciplines -->
+    <section class="hue-section relative overflow-x-clip px-5 md:px-6 py-20 md:py-32">
+      <SectionWatermark word="Disciplines" />
+      <div class="hue-container relative">
+        <div class="mb-10 max-w-2xl md:mb-14">
+          <p class="hue-label mb-3">{{ copy.disciplines_label }}</p>
+          <h2 class="hue-display-lg">{{ countWord }} {{ copy.disciplines_headline }}</h2>
+          <p class="mt-5 hue-body-lg">
+            {{ copy.disciplines_body }}
           </p>
         </div>
-        <NuxtLink to="/scope" class="hue-btn shrink-0">
-          Build Your Custom Scope
-          <Icon name="lucide:arrow-right" class="size-3.5" />
-        </NuxtLink>
-      </div>
-    </section>
 
-    <!-- Service detail list -->
-    <section class="hue-section-alt relative overflow-x-clip px-2 md:px-6 py-24 md:py-32">
-      <SectionWatermark word="Disciplines"  />
-      <div class="hue-container relative">
-        <div class="mb-14">
-          <p class="hue-label mb-3">All Services</p>
-          <h2 class="hue-display-lg">{{ serviceCount }} disciplines.<br>One studio.</h2>
-        </div>
-
-        <div v-if="allServices?.length" class="space-y-px overflow-hidden rounded-sm border border-[var(--silk)] bg-[var(--silk)]">
-          <div
-            v-for="(svc, i) in allServices"
+        <div v-if="allServices?.length" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <NuxtLink
+            v-for="svc in allServices"
             :key="svc.id"
-            class="group bg-white"
+            :to="`/creative-services/${svc.url}`"
+            class="group flex flex-col overflow-hidden rounded-sm border border-[var(--silk)] bg-white transition-colors hover:border-[var(--silver)]"
           >
-            <div
-              class="grid cursor-pointer gap-8 px-8 py-8 transition-colors hover:bg-[var(--snow)] lg:grid-cols-[220px_1fr_260px]"
-              @click="open === i ? open = -1 : open = i"
-            >
-              <div>
-                <span class="hue-label-sm text-[var(--silver)]">{{ String(i + 1).padStart(2, '0') }}</span>
-                <p class="hue-label mt-1">{{ svc.title || svc.name }}</p>
-              </div>
-              <div>
-                <h3 class="hue-display-md mb-1 transition-transform duration-300 group-hover:translate-x-1">{{ svc.name }}</h3>
-                <p class="text-[0.875rem] text-[var(--color-text-muted)]">{{ svc.caption }}</p>
-              </div>
-              <div class="flex items-center justify-between lg:justify-end lg:gap-8">
-                <div v-if="svc.tags?.length" class="flex flex-wrap gap-1.5">
-                  <span
-                    v-for="tag in (svc.tags as string[]).slice(0, 2)"
-                    :key="tag"
-                    class="rounded-full border border-[var(--silk)] px-2.5 py-0.5 text-[0.6rem] tracking-[0.06em] text-[var(--silver)]"
-                  >{{ tag }}</span>
-                </div>
-                <Icon
-                  :name="open === i ? 'lucide:minus' : 'lucide:plus'"
-                  class="size-4 shrink-0 text-[var(--silver)] transition-transform duration-200"
-                />
+            <div class="relative overflow-hidden bg-[var(--snow)]" style="aspect-ratio: 4/3;">
+              <img
+                v-if="serviceImage(svc)"
+                :src="serviceImage(svc)!"
+                :alt="`${svc.name} work by Hue`"
+                class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                loading="lazy"
+              />
+              <div v-else class="flex h-full w-full items-center justify-center">
+                <span class="hue-editorial-lg text-[var(--silver)]">{{ svc.word || svc.name }}</span>
               </div>
             </div>
-
-            <!-- Expanded detail -->
-            <Transition name="expand">
-              <div v-if="open === i" class="border-t border-[var(--silk)] px-8 pb-10 pt-8">
-                <div class="grid gap-10 lg:grid-cols-[1fr_280px]">
-                  <div>
-                    <div v-if="svc.description" class="hue-body-lg mb-8 max-w-2xl" v-html="svc.description" />
-                    <div v-if="serviceCapabilities(svc).length" class="grid gap-6 sm:grid-cols-2">
-                      <div v-for="cap in serviceCapabilities(svc)" :key="cap.id">
-                        <p class="hue-label-sm mb-3">{{ cap.title }}</p>
-                        <p v-if="cap.description" class="text-[0.8125rem] leading-relaxed text-[var(--color-text-secondary)]">{{ cap.description }}</p>
-                        <ul v-if="cap.features" class="mt-2 space-y-1.5">
-                          <li v-for="feat in cap.features.split(',')" :key="feat" class="flex items-start gap-2 text-[0.8125rem] text-[var(--color-text-secondary)]">
-                            <span class="mt-2 block h-px w-3 shrink-0 bg-[var(--silver)]" />
-                            {{ feat.trim() }}
-                          </li>
-                        </ul>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="space-y-4">
-                    <NuxtLink :to="`/creative-services/${svc.url}`" class="hue-btn block text-center">
-                      Full service details
-                      <Icon name="lucide:arrow-right" class="size-3.5" />
-                    </NuxtLink>
-                  </div>
-                </div>
-              </div>
-            </Transition>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Retainers -->
-    <section id="retainers" class="hue-section px-2 md:px-6 py-24 md:py-32">
-      <div class="hue-container">
-        <div class="mb-14 text-center">
-          <p class="hue-label mb-3">Ongoing Partnership</p>
-          <h2 class="hue-display-lg">Monthly Retainers</h2>
-          <p class="mx-auto mt-4 max-w-md hue-body">
-            A dedicated creative partner without the overhead of a full-time hire. Month-to-month available.
-          </p>
-        </div>
-
-        <div class="grid gap-5 md:grid-cols-3">
-          <div
-            v-for="plan in retainerPlans"
-            :key="plan.id"
-            class="hue-card flex flex-col px-7 py-8"
-          >
-            <div class="mb-6 border-b border-[var(--silk)] pb-6">
-              <h3 class="hue-display-md mb-1">{{ plan.name }}</h3>
-              <p class="hue-label-sm text-[var(--silver)]">{{ plan.hours }}</p>
-              <div class="mt-4 flex items-baseline gap-2">
-                <span class="hue-price">{{ plan.price }}</span>
-              </div>
+            <div class="flex flex-1 flex-col p-6">
+              <h3 class="text-[1.0625rem] font-medium leading-snug">{{ svc.name }}</h3>
+              <p v-if="svc.caption" class="mt-2 flex-1 text-[0.875rem] leading-relaxed text-[var(--color-text-muted)]">{{ svc.caption }}</p>
+              <span class="hue-link mt-5">
+                See the work
+                <Icon name="lucide:arrow-right" class="size-3.5" />
+              </span>
             </div>
-            <p class="mb-6 flex-1 text-[0.8125rem] leading-relaxed text-[var(--color-text-secondary)]">{{ plan.description }}</p>
-            <ul class="mb-8 space-y-2">
-              <li v-for="item in plan.items" :key="item" class="flex items-start gap-2.5 text-[0.8125rem] text-[var(--color-text-secondary)]">
-                <span class="mt-2 block h-px w-3 shrink-0 bg-[var(--silver)]" />
-                {{ item }}
-              </li>
-            </ul>
-            <NuxtLink to="/contact" class="hue-link">
-              Enquire
-              <Icon name="lucide:arrow-right" class="size-3.5" />
-            </NuxtLink>
-          </div>
+          </NuxtLink>
         </div>
       </div>
     </section>
 
-    <!-- À la carte -->
-    <section id="alacarte" class="hue-section-alt px-2 md:px-6 py-24 md:py-32">
+    <!-- 4 · Proof -->
+    <section id="work" class="hue-section-alt scroll-mt-20 px-5 md:px-6 py-20 md:py-32">
       <div class="hue-container">
-        <div class="mb-14">
-          <p class="hue-label mb-3">À La Carte</p>
-          <h2 class="hue-display-lg">Need something specific?</h2>
-          <p class="mt-4 max-w-md hue-body">Individual deliverables with fixed-price transparency.</p>
-        </div>
-        <div class="grid gap-px overflow-hidden rounded-sm border border-[var(--silk)] bg-[var(--silk)] sm:grid-cols-2 lg:grid-cols-4">
-          <div
-            v-for="svc in alacarteServices"
-            :key="svc.name"
-            class="group flex flex-col bg-white p-7 transition-colors hover:bg-[var(--snow)]"
-          >
-            <Icon :name="svc.icon" class="mb-4 size-5 text-[var(--silver)]" />
-            <h3 class="mb-1 text-[0.9375rem] font-medium">{{ svc.name }}</h3>
-            <p class="mb-3 text-[0.8125rem] leading-relaxed text-[var(--color-text-muted)] flex-1">{{ svc.description }}</p>
-            <p class="text-[0.875rem] font-medium">{{ svc.price }}</p>
+        <div class="mb-8 flex items-end justify-between md:mb-14">
+          <div class="max-w-xl">
+            <p class="hue-label mb-3">{{ copy.work_label }}</p>
+            <h2 class="hue-display-lg whitespace-pre-line">{{ copy.work_headline }}</h2>
+            <p class="mt-5 hue-body-lg">{{ copy.work_body }}</p>
           </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- How We Build — Tech Stack -->
-    <section class="hue-section px-2 md:px-6 py-24 md:py-32">
-      <div class="hue-container">
-        <div class="mb-14">
-          <p class="hue-label mb-3">How We Build</p>
-          <h2 class="hue-display-lg">Modern stack.<br>Serious infrastructure.</h2>
-          <p class="mt-4 max-w-lg hue-body">
-            Every Hue project is engineered on Nuxt.js and Directus — a headless architecture purpose-built for performance, security, and long-term flexibility.
-          </p>
-        </div>
-
-        <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          <div v-for="cap in techCapabilities" :key="cap.title" class="hue-card reveal p-7">
-            <Icon :name="cap.icon" class="mb-4 size-5 text-[var(--silver)]" />
-            <h3 class="mb-2 text-[1rem] font-medium">{{ cap.title }}</h3>
-            <p class="text-[0.8125rem] leading-relaxed text-[var(--color-text-muted)]">{{ cap.description }}</p>
-          </div>
-        </div>
-
-        <!-- Comparison table -->
-        <div class="mt-12 overflow-hidden rounded-sm border border-[var(--silk)]">
-          <table class="w-full text-left text-[0.8125rem]">
-            <thead>
-              <tr class="border-b border-[var(--silk)] bg-[var(--snow)]">
-                <th class="px-2 md:px-6 py-4 font-medium text-[var(--grey)]">Capability</th>
-                <th class="px-2 md:px-6 py-4 font-medium text-[var(--silver)]">WordPress / Drupal</th>
-                <th class="px-2 md:px-6 py-4 font-medium text-[var(--near-black)]">Nuxt + Directus</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="row in comparisonRows" :key="row.capability" class="border-b border-[var(--silk)] last:border-0">
-                <td class="px-2 md:px-6 py-4 font-medium">{{ row.capability }}</td>
-                <td class="px-2 md:px-6 py-4 text-[var(--silver)]">{{ row.legacy }}</td>
-                <td class="px-2 md:px-6 py-4 text-[var(--near-black)]">{{ row.modern }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- Why Hue -->
-    <WhyHue variant="services" headline="Why clients choose Hue for their most important work." :show-cta="false" />
-
-    <!-- Post-Launch -->
-    <PostLaunch />
-
-    <!-- Process -->
-    <section class="hue-section px-2 md:px-6 py-24 md:py-32">
-      <div class="hue-container">
-        <div class="mb-14">
-          <p class="hue-label mb-3">How We Work</p>
-          <h2 class="hue-display-lg">From first call to final delivery.</h2>
-        </div>
-        <div class="grid gap-px overflow-hidden rounded-sm border border-[var(--silk)] bg-[var(--silk)] sm:grid-cols-2 lg:grid-cols-5">
-          <div
-            v-for="step in processSteps"
-            :key="step.number"
-            class="bg-white p-7"
-          >
-            <span class="hue-label-sm text-[var(--silver)]">{{ step.number }}</span>
-            <h3 class="mt-4 mb-2 text-[1rem] font-medium">{{ step.title }}</h3>
-            <p class="text-[0.8125rem] leading-relaxed text-[var(--color-text-muted)]">{{ step.description }}</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Inline capture -->
-    <InlineCapture
-      label="Quick Start"
-      headline="Know what you need? Tell us and we'll get back to you."
-      button-text="Send"
-      context="Services Page Inquiry"
-    />
-
-    <!-- CTA — dual path -->
-    <section class="hue-section-dark px-2 md:px-6 py-24">
-      <div class="hue-container grid gap-px overflow-hidden rounded-sm md:grid-cols-2">
-        <div class="bg-[#111110] p-10 text-center">
-          <p class="mb-3 text-[0.625rem] font-medium uppercase tracking-[0.25em] text-white/25">Ready to start</p>
-          <h3 class="mb-4 text-[1.5rem] font-light text-white" style="font-family: var(--font-editorial);">
-            Book a strategy session.
-          </h3>
-          <p class="mx-auto mb-6 max-w-xs text-[0.8125rem] text-white/35">30 minutes. No pitch decks. We'll figure out what you need together.</p>
-          <MeetingRequest class="hue-btn-ghost" />
-        </div>
-        <div class="bg-[#111110] p-10 text-center">
-          <p class="mb-3 text-[0.625rem] font-medium uppercase tracking-[0.25em] text-white/25">Not sure yet</p>
-          <h3 class="mb-4 text-[1.5rem] font-light text-white" style="font-family: var(--font-editorial);">
-            Start with a free analysis.
-          </h3>
-          <p class="mx-auto mb-6 max-w-xs text-[0.8125rem] text-white/35">8 questions. 15 minutes. A custom Brand Perception Presentation in 5 days.</p>
-          <NuxtLink to="/brand-analysis" class="hue-btn-ghost">
-            Free Brand Analysis
+          <NuxtLink to="/portfolio" class="hue-link hidden sm:inline-flex">
+            {{ copy.work_link_text }}
             <Icon name="lucide:arrow-right" class="size-3.5" />
           </NuxtLink>
         </div>
+        <HomePortfolioPreview />
+        <!-- Testimonial: hidden for now at the owner's request. Add one approved
+             client quote here when it is ready (fetchTestimonials in useDirectus). -->
+      </div>
+    </section>
+
+    <!-- 5 · Ways to work together -->
+    <section id="working-together" class="hue-section scroll-mt-20 px-5 md:px-6 py-20 md:py-32">
+      <div class="hue-container grid gap-10 lg:grid-cols-[1fr_1.2fr] lg:gap-20">
+        <div>
+          <p class="hue-label mb-3">{{ copy.ways_label }}</p>
+          <h2 class="hue-display-lg whitespace-pre-line">{{ copy.ways_headline }}</h2>
+          <p class="mt-5 max-w-md hue-body-lg">
+            {{ copy.ways_body }}
+          </p>
+        </div>
+
+        <div>
+          <div class="border-t border-[var(--silk)]">
+            <details v-for="item in copy.ways_to_work" :key="item.title" class="accordion group border-b border-[var(--silk)]">
+              <summary class="flex cursor-pointer items-center justify-between gap-6 py-6">
+                <h3 class="text-[1.125rem] font-medium">{{ item.title }}</h3>
+                <Icon name="lucide:plus" class="size-4 shrink-0 text-[var(--silver)] transition-transform duration-300 group-open:rotate-45" />
+              </summary>
+              <div class="pb-7 pr-10">
+                <p v-if="item.body" class="hue-body whitespace-pre-line" :class="{ 'mb-4': item.steps?.length }">{{ item.body }}</p>
+                <ol v-if="item.steps?.length" class="space-y-4">
+                  <li v-for="(step, i) in item.steps" :key="step.title" class="hue-body">
+                    <span class="font-medium text-[var(--near-black)]">{{ i + 1 }}. {{ step.title }}.</span>
+                    {{ step.body }}
+                  </li>
+                </ol>
+              </div>
+            </details>
+          </div>
+          <p class="mt-7 hue-body-sm">
+            Not sure which fits?
+            <NuxtLink to="/contact" class="underline underline-offset-4 hover:text-[var(--near-black)]" @click="trackCtaClick('Tell us what you are working on', 'services_ways')">Tell us what you're working on</NuxtLink>
+            and we'll suggest a starting point.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 · Closing call to action -->
+    <section class="hue-section-dark px-5 md:px-6 py-20 text-center md:py-32">
+      <div class="mx-auto max-w-xl">
+        <p class="hue-label mb-5 text-white/40">{{ copy.cta_label }}</p>
+        <h2 class="hue-display-lg mb-6 text-white reveal">{{ copy.cta_headline }}</h2>
+        <p class="mb-10 text-[1.0625rem] leading-relaxed text-white/50 reveal reveal-delay-1">
+          {{ copy.cta_body }}
+        </p>
+        <NuxtLink :to="copy.cta_button_link" class="hue-btn-ghost" @click="trackCtaClick(copy.cta_button_text, 'services_closing')">
+          {{ copy.cta_button_text }}
+          <Icon name="lucide:arrow-right" class="size-3.5" />
+        </NuxtLink>
       </div>
     </section>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, nextTick } from 'vue'
+import { ref, computed, onMounted, nextTick } from 'vue'
 import { gsap } from 'gsap'
-import { packages, retainerPlans, alacarteServices, processSteps } from '~/data/services'
+import type { DirectusService } from '~/composables/useDirectus'
 
-const { fetchServices, fetchIndustries: fetchAllIndustries } = useDirectus()
-const { data: allServices } = await useAsyncData('services-all-index', () => fetchServices())
-const { data: allIndustries } = await useAsyncData('industries-all-index', () => fetchAllIndustries())
+const { fetchServices, fetchServicesPage, fetchPortfolio, assetUrl, primaryImageId } = useDirectus()
+// Editable copy from the `page_services` record in Directus; null until it is published.
+const { data: cms } = await useAsyncData('services-page-copy', () => fetchServicesPage())
+// Only services with their own page are shown: a published service without a URL has nowhere to link to.
+const { data: allServices } = await useAsyncData('services-all-index', async () => (await fetchServices()).filter((svc) => svc.url))
+// Portfolio work supplies a card image for any service without its own featured image.
+const { data: portfolio } = await useAsyncData('services-index-portfolio', () => fetchPortfolio())
 
 useSeoMeta({
-  title: 'Creative Services & Packages | Hue',
-  description: 'Full-service creative marketing packages for growth-stage companies. Brand strategy, digital experience, print, video. Packages from $15,000. Retainers from $3,500/mo.',
+  title: () => cms.value?.seo?.title || 'Creative Services: Message-Led Brand, Web & Video | Hue',
+  description: () => cms.value?.seo?.meta_description || 'Hue is a creative marketing studio in Miami Beach and New York. We find your message first, then build the identity, website, print, video and campaigns that carry it.',
 })
 
-defineOgImage({ component: 'HueOg', props: { title: 'Creative Services & Packages', description: 'Full-service creative marketing packages. Brand strategy, digital, print, video.', label: 'Services' } })
+defineOgImage({ component: 'HueOg', props: { title: cms.value?.title || 'Creative Services', description: cms.value?.description || 'The message comes first. Brand, web, print and video built from it.', label: 'Services' } })
 
-useSchemaOrg([
-  {
-    '@type': 'Service',
-    name: 'Brand Strategy & Identity',
-    provider: { '@type': 'Organization', name: 'Hue' },
-    serviceType: 'Brand Strategy',
-  },
-  {
-    '@type': 'Service',
-    name: 'Digital & Web Design',
-    provider: { '@type': 'Organization', name: 'Hue' },
-    serviceType: 'Web Design',
-  },
-])
+useSchemaOrg(
+  (allServices.value ?? []).map((svc) => ({
+    '@type': 'Service' as const,
+    name: svc.name ?? undefined,
+    description: svc.caption ?? undefined,
+    provider: { '@type': 'Organization' as const, name: 'Hue' },
+  })),
+)
 
-const open = ref(-1)
+// ── Copy ─────────────────────────────────────────────────────────────────
+// Edited in Directus: Website → Page Services. The text below is the fallback
+// used for any field left empty there, or when the record is not published.
 
-const serviceCount = computed(() => allServices.value?.length ?? 0)
-
-const stats = computed(() => [
-  { value: '20+', label: 'Years Experience' },
-  { value: '200+', label: 'Projects Delivered' },
-  { value: '92%', label: 'Client Retention' },
-  { value: String(serviceCount.value), label: 'Core Disciplines' },
-])
-
-function indSlug(name: string) {
-  const ind = allIndustries.value?.find((i: any) => i.name?.includes(name.split('&')[0].trim()))
-  return ind?.url ?? 'industries'
+interface WayToWork {
+  title: string
+  body?: string | null
+  steps?: { title: string; body: string }[] | null
 }
 
-/** Map Directus capabilities to grouped deliverables format */
-function serviceCapabilities(svc: any) {
-  return (svc.capabilities ?? [])
-    .map((c: any) => c.capabilities_id)
-    .filter(Boolean)
-    .sort((a: any, b: any) => (a.sort ?? 0) - (b.sort ?? 0))
+const FALLBACK = {
+  hero_label: 'Creative Services',
+  hero_headline: 'The message\ncomes',
+  hero_emphasis: 'first.',
+  hero_subhead: 'Everyone talks about brand. We start with what yours has to say. Once the message is clear, the identity, the website, the film and the campaign each have a job to do.',
+  hero_button_text: 'Start a conversation',
+  hero_button_link: '/contact',
+  hero_secondary_text: 'See the work',
+  belief_label: 'What we believe',
+  belief_headline: 'A brand is built\nby its',
+  belief_emphasis: 'message.',
+  belief_body: [
+    'Branding usually gets treated as a look: a logo, a palette, a typeface. Those matter, but they are answers. The question is what people need to understand about you, and why they should care.',
+    'We work that out with you first. Who you are talking to. What they believe today. The one thing you can say that no competitor can.',
+    'Then every deliverable carries it: the name on the door, the homepage headline, the opening seconds of the film, the banner at the trade show. When the message leads, the pieces agree with each other, and people start to recognize you.',
+  ].join('\n\n'),
+  belief_steps: [
+    { text: 'Find the message.' },
+    { text: 'Give it a voice and a look.' },
+    { text: 'Carry it into everything you make.' },
+  ],
+  disciplines_label: 'Disciplines',
+  disciplines_headline: 'ways to say it.',
+  disciplines_body: 'Strategy, identity, web, print, video, events and more, all under one roof. Every discipline starts from the same message, which is why your website sounds like your brochure and your brochure looks like your film.',
+  work_label: 'Selected work',
+  work_headline: 'One message, carried\nall the way through.',
+  work_body: 'A few projects where a clear message shaped everything that came after it.',
+  work_link_text: 'View all work',
+  ways_label: 'Working together',
+  ways_headline: 'Start where it\nmakes sense.',
+  ways_body: 'Some clients come to us for a full rebrand. Some want a creative partner month after month. Some need one thing done well by a certain date. Each is a good place to begin, and we shape the scope, timeline and terms around what you need.',
+  ways_to_work: [
+    {
+      title: 'A defined project',
+      body: 'A piece of work with a clear start and finish: a new brand, a website, a campaign, a launch. We agree on the scope and the timeline in writing before anything begins, so you know what you are getting and when. Most projects start by settling the message and end with everything built from it.',
+    },
+    {
+      title: 'An ongoing partnership',
+      body: 'For companies with steady creative needs: campaigns, content, updates, events, new materials as they come up. You work with the same people every month, and they already know your message, so nothing has to be explained twice. We set the size and rhythm of the arrangement together and adjust it as your needs change.',
+    },
+    {
+      title: 'A single deliverable',
+      body: 'One thing, done properly: a logo refresh, a landing page, a pitch deck, a brand film, a trade show booth, an annual report, an email campaign. It is also a good way to work with us for the first time. We will still ask what it needs to say before we design it.',
+    },
+    {
+      title: 'How we work',
+      steps: [
+        { title: 'Understanding', body: 'We study your business, your market, your competitors and your audience. No design decisions are made until we know what we are solving for.' },
+        { title: 'Positioning', body: 'We define what sets you apart and the place you can own in your audience\'s mind.' },
+        { title: 'Brand Meaning', body: 'Strategy becomes expression: the central idea, the voice, the key messages and the visual direction.' },
+        { title: 'The Big Idea', body: 'One creative idea that defines who you are and guides every piece we produce, from the identity to the campaign.' },
+      ],
+    },
+    {
+      title: 'After launch',
+      body: 'We stay involved once the work is live. We can look after the site, handle updates and take on new work as it comes up, either as an ongoing arrangement or one piece at a time.',
+    },
+  ] as WayToWork[],
+  cta_label: "Let's talk",
+  cta_headline: 'Tell us what you need people to understand.',
+  cta_body: "A short conversation is enough to begin. Tell us about your business and where you want it to go. We'll tell you how we would approach it and whether we are the right fit. No pitch, no obligation.",
+  cta_button_text: 'Start a conversation',
+  cta_button_link: '/contact',
 }
 
-const techCapabilities = [
-  {
-    icon: 'lucide:zap',
-    title: 'Edge-Rendered Performance',
-    description: 'Pre-rendered pages served from a global CDN. Sub-2.5s load times worldwide — not server-rendered, not cached. Natively fast.',
-  },
-  {
-    icon: 'lucide:shield-check',
-    title: 'Minimal Attack Surface',
-    description: 'No public application layer, no plugin vulnerabilities. Your content lives behind a secured, authenticated API. SOC 2-equivalent posture built in.',
-  },
-  {
-    icon: 'lucide:radio',
-    title: 'Realtime Content Updates',
-    description: 'Native WebSocket subscriptions push content live the moment it\'s published. No cache-flush workflows, no stale pages.',
-  },
-  {
-    icon: 'lucide:bot',
-    title: 'AI & MCP-Ready',
-    description: 'Directus exposes a native Model Context Protocol endpoint — your content is queryable by AI tools out of the box, not as a future roadmap item.',
-  },
-  {
-    icon: 'lucide:layout-dashboard',
-    title: 'No-Code Content Management',
-    description: 'Directus gives your team an intuitive, role-based editing interface. Manage every page, post, and asset without touching code.',
-  },
-  {
-    icon: 'lucide:puzzle',
-    title: 'Future-Proof Architecture',
-    description: 'Headless means your content powers any frontend — web, mobile app, digital signage. Redesign without disrupting your data.',
-  },
-]
+/** CMS values win; an empty field falls back to the built-in text. */
+const copy = computed(() => {
+  const out = { ...FALLBACK }
+  const page = cms.value as Record<string, unknown> | null
+  if (!page) return out
+  for (const key of Object.keys(FALLBACK) as (keyof typeof FALLBACK)[]) {
+    const value = page[key]
+    const filled = typeof value === 'string' ? value.trim().length > 0 : Array.isArray(value) && value.length > 0
+    if (filled) (out as Record<string, unknown>)[key] = value
+  }
+  return out
+})
 
-const comparisonRows = [
-  { capability: 'Global Performance', legacy: 'Server-rendered, CDN-assisted', modern: 'Edge-rendered, CDN-native' },
-  { capability: 'Security Surface', legacy: 'High (plugin dependencies, DB exposure)', modern: 'Minimal (API-only, no public app layer)' },
-  { capability: 'Realtime Content', legacy: 'Plugin-dependent', modern: 'Native WebSocket subscriptions' },
-  { capability: 'AI / MCP Integration', legacy: 'Not available natively', modern: 'Native MCP endpoint — live' },
-  { capability: 'Editor Experience', legacy: 'Complex at scale', modern: 'No-code, role-based' },
-  { capability: 'Extensibility', legacy: 'Constrained by monolithic architecture', modern: 'Headless — any frontend, any channel' },
-]
+const beliefParagraphs = computed(() => copy.value.belief_body.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean))
 
-const { trackPackageView, useScrollDepthTracker } = useTracking()
+// ── Disciplines ──────────────────────────────────────────────────────────
+
+const NUMBER_WORDS = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten',
+  'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen', 'Twenty']
+
+const countWord = computed(() => {
+  const n = allServices.value?.length ?? 0
+  if (!n) return 'Many'
+  return NUMBER_WORDS[n] ?? String(n)
+})
+
+/** First portfolio image per service, used when the service has no image of its own.
+ *  Top-level projects are preferred; pieces inside a project are the fallback. */
+const portfolioImageByService = computed(() => {
+  const map = new Map<string, string>()
+  const items = portfolio.value ?? []
+  const ordered = [...items.filter((item) => !item.parent_id), ...items.filter((item) => item.parent_id)]
+  for (const item of ordered) {
+    const imageId = primaryImageId(item)
+    if (!imageId) continue
+    for (const link of item.services ?? []) {
+      const id = link.services_id?.id
+      if (id && !map.has(id)) map.set(id, imageId)
+    }
+  }
+  return map
+})
+
+function serviceImage(svc: DirectusService): string | null {
+  const id = svc.featured_image ?? portfolioImageByService.value.get(svc.id)
+  return id ? assetUrl(id, 'large') : null
+}
+
+// ── Motion + tracking ────────────────────────────────────────────────────
+
+const { trackCtaClick, useScrollDepthTracker } = useTracking()
 
 const heroLabel = ref<HTMLElement | null>(null)
 const heroTitle = ref<HTMLElement | null>(null)
-const heroSub   = ref<HTMLElement | null>(null)
-const packageCardRefs = ref<HTMLElement[]>([])
-const viewedPackages = new Set<string>()
+const heroSub = ref<HTMLElement | null>(null)
+const heroCta = ref<HTMLElement | null>(null)
 
 useScrollReveal()
 
@@ -454,30 +338,14 @@ onMounted(async () => {
   const tl = gsap.timeline({ defaults: { ease: 'power3.out' } })
   tl.fromTo(heroLabel.value, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.7 })
     .fromTo(heroTitle.value, { opacity: 0, y: 36 }, { opacity: 1, y: 0, duration: 1.0 }, '-=0.4')
-    .fromTo(heroSub.value,   { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.8 }, '-=0.5')
+    .fromTo(heroSub.value, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.8 }, '-=0.5')
+    .fromTo(heroCta.value, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.6 }, '-=0.4')
 
   useScrollDepthTracker()
-
-  // Track package card visibility
-  for (let i = 0; i < packageCardRefs.value.length; i++) {
-    const el = packageCardRefs.value[i]
-    const pkg = packages[i]
-    if (!el || !pkg) continue
-    useIntersectionObserver(el, ([{ isIntersecting }]) => {
-      if (isIntersecting && !viewedPackages.has(pkg.id)) {
-        viewedPackages.add(pkg.id)
-        trackPackageView(pkg.name, pkg.price)
-      }
-    })
-  }
 })
 </script>
 
 <style scoped>
-.expand-enter-active,
-.expand-leave-active { transition: all 0.3s cubic-bezier(0.16,1,0.3,1); overflow: hidden; }
-.expand-enter-from,
-.expand-leave-to { opacity: 0; max-height: 0; }
-.expand-enter-to,
-.expand-leave-from { max-height: 1000px; }
+.accordion summary { list-style: none; }
+.accordion summary::-webkit-details-marker { display: none; }
 </style>

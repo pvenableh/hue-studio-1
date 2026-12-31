@@ -64,9 +64,8 @@
         <div>
           <h3 class="hue-label mb-5 text-white/50">Services</h3>
           <ul class="space-y-3">
-            <li><NuxtLink to="/creative-services" class="footer-link">Service Packages</NuxtLink></li>
-            <li><NuxtLink to="/creative-services#retainers" class="footer-link">Monthly Retainers</NuxtLink></li>
-            <li><NuxtLink to="/creative-services#alacarte" class="footer-link">À La Carte</NuxtLink></li>
+            <li><NuxtLink to="/creative-services" class="footer-link">Creative Services</NuxtLink></li>
+            <li><NuxtLink to="/creative-services#working-together" class="footer-link">Ways to Work Together</NuxtLink></li>
             <li><NuxtLink to="/scope" class="footer-link">Scope Builder</NuxtLink></li>
             <li><NuxtLink to="/brand-analysis" class="footer-link">Free Brand Analysis</NuxtLink></li>
           </ul>

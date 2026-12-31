@@ -17,6 +17,8 @@ export interface PublicNode {
 }
 
 export interface PublicCollection extends PublicNode {
+  /** A Directus singleton (one record, returned as an object). The proxy checks its status itself. */
+  singleton?: boolean
   /** Filters always applied, replacing anything the caller sent for the same key. */
   forced?: Readonly<Record<string, string>>
 }
@@ -163,6 +165,21 @@ export const PUBLIC_COLLECTIONS: Readonly<Record<string, PublicCollection>> = {
     forced: PUBLISHED,
   },
   blog_categories: { ...BLOG_CATEGORY, forced: PUBLISHED },
+  // Editable copy for /creative-services (singleton). Keep in step with
+  // SERVICES_PAGE_FIELDS in app/composables/useDirectus.ts and the Directus policy.
+  page_services: {
+    fields: [
+      'id', 'status', 'title', 'description', 'seo', 'show_pricing',
+      'hero_label', 'hero_headline', 'hero_emphasis', 'hero_subhead',
+      'hero_button_text', 'hero_button_link', 'hero_secondary_text',
+      'belief_label', 'belief_headline', 'belief_emphasis', 'belief_body', 'belief_steps',
+      'disciplines_label', 'disciplines_headline', 'disciplines_body',
+      'work_label', 'work_headline', 'work_body', 'work_link_text',
+      'ways_label', 'ways_headline', 'ways_body', 'ways_to_work',
+      'cta_label', 'cta_headline', 'cta_body', 'cta_button_text', 'cta_button_link',
+    ],
+    singleton: true,
+  },
   // Team profile pages only: published team members, profile fields.
   people: {
     fields: [

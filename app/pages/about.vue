@@ -19,7 +19,7 @@
           </div>
           <div class="flex items-end">
             <p class="text-[1.0625rem] leading-relaxed text-white/50">
-              Hue is a woman-owned, full-service brand strategy and digital experience firm headquartered in New York State, with offices in Miami Beach. We are boutique on purpose — every discipline is in-house, and every engagement is led directly by our senior principals. No junior handoffs. No offshore subcontractors.
+              Hue is a woman-owned, full-service branding, messaging and digital experience firm headquartered in New York State, with offices in Miami Beach. We are boutique on purpose — every discipline is in-house, and every engagement is led directly by our senior principals. No junior handoffs. No offshore subcontractors.
             </p>
           </div>
         </div>
@@ -39,7 +39,7 @@
               Defined as form and complexion, hue is subtle yet essential. This idea articulates the agency's core belief — the result, although subtle, is fundamental to its strength.
             </p>
             <p class="hue-body-lg">
-              As a full-service creative marketing agency, hue offers brand strategy, campaign management, media planning, and creative development and production for all things digital — print, web, corporate, and video.
+              As a full-service creative marketing agency, hue offers brand strategy and messaging, campaign management, media planning, and creative development and production for all things digital — print, web, corporate, and video.
             </p>
             <p class="hue-body-lg">
               We create big ideas guided by business goals and successful marketing strategies. These ideas are implemented with innovation and visual excellence through our creative process. It all stems from one singular goal: define one voice, then make it undeniable.
@@ -124,7 +124,7 @@
             </NuxtLink>
             <div class="space-y-4 max-w-lg">
               <p class="hue-body">
-                Before founding Hue, Camila served as Art Director at A|X Armani Exchange headquarters in New York City, where she participated in the worldwide repositioning of the brand — including the redesign of the corporate logo. She created the design concepts for every seasonal campaign and managed their deployment across every medium: print, web, in-store, and global events. She held that position from 2000 until 2008, when she founded Hue.
+                Camila served as Art Director at A|X Armani Exchange headquarters in New York City, where she participated in the worldwide repositioning of the brand — including the redesign of the corporate logo. She created the design concepts for every seasonal campaign and managed their deployment across every medium: print, web, in-store, and global events. She held that position from 2000 until 2008.
               </p>
               <p class="hue-body">
                 That foundation in high-stakes, multi-market brand repositioning is the same strategic discipline she brings to every Hue engagement. As Creative Director, Camila has worked with organizations at both global and local scale — developing and repositioning brands, creating distinct voices that speak directly to target audiences, and overseeing every dimension of creative output from strategy through production.
@@ -154,7 +154,7 @@
             </NuxtLink>
             <div class="space-y-4 max-w-lg">
               <p class="hue-body">
-                Peter joined Hue in 2006 and has since led every digital experience the firm has produced. He is a builder of digital ecosystems — someone who thinks in systems, works across the full modern stack, and consistently delivers platforms that function as genuine operational tools rather than polished marketing surfaces.
+                Peter co-founded Hue in 2005 and has since led every digital experience the firm has produced. He is a builder of digital ecosystems — someone who thinks in systems, works across the full modern stack, and consistently delivers platforms that function as genuine operational tools rather than polished marketing surfaces.
               </p>
               <p class="hue-body">
                 What sets Peter apart is his active integration of emerging technologies into real client work — designing platforms that incorporate intelligent data workflows, AI-assisted content discovery, and modern web architecture that turn static information hubs into dynamic, responsive environments.
@@ -228,7 +228,7 @@
 <script setup lang="ts">
 
 useSeoMeta({
-  title: 'About Hue | Branding & Creative Marketing | Miami Beach & New York',
+  title: 'About Hue | Branding, Messaging & Creative Marketing | Miami Beach & New York',
   description: 'Full-service creative marketing studio founded in 2005 by Camila Hoffman (former A|X Armani Exchange Art Director) and Peter Hoffman. Miami Beach & New York.',
 })
 
@@ -253,7 +253,7 @@ const stats = [
   { value: '20+', label: 'Years in Business' },
   { value: '2005', label: 'Year Founded' },
   { value: '200+', label: 'Projects Delivered' },
-  { value: '24', label: 'Years Experience' },
+  { value: '26', label: 'Years Experience' },
 ]
 
 const principles = [
