@@ -15,6 +15,8 @@ export default defineSitemapEventHandler(async () => {
   }
   if (token) headers['Authorization'] = `Bearer ${token}`
 
+  const fetchDirectus = $fetch.create(directusRetry)
+
   const urls: { loc: string; lastmod?: string; changefreq?: string; priority?: number }[] = []
 
   // Static pages — ensure they're always in the sitemap
@@ -37,7 +39,7 @@ export default defineSitemapEventHandler(async () => {
 
   try {
     // Portfolio items
-    const portfolio = await $fetch<{ data: any[] }>(`${baseUrl}/items/portfolio`, {
+    const portfolio = await fetchDirectus<{ data: any[] }>(`${baseUrl}/items/portfolio`, {
       headers,
       params: { 'fields': 'slug,date_updated', 'filter[status][_eq]': 'published', 'limit': 500 },
     })
@@ -46,7 +48,7 @@ export default defineSitemapEventHandler(async () => {
     }
 
     // Case studies
-    const caseStudies = await $fetch<{ data: any[] }>(`${baseUrl}/items/case_studies`, {
+    const caseStudies = await fetchDirectus<{ data: any[] }>(`${baseUrl}/items/case_studies`, {
       headers,
       params: { 'fields': 'url,date_updated', 'filter[status][_eq]': 'published', 'limit': 500 },
     })
@@ -55,7 +57,7 @@ export default defineSitemapEventHandler(async () => {
     }
 
     // Blog posts
-    const blogPosts = await $fetch<{ data: any[] }>(`${baseUrl}/items/blog`, {
+    const blogPosts = await fetchDirectus<{ data: any[] }>(`${baseUrl}/items/blog`, {
       headers,
       params: { 'fields': 'slug,date_updated,date_published', 'filter[status][_eq]': 'published', 'limit': 500 },
     })
@@ -64,7 +66,7 @@ export default defineSitemapEventHandler(async () => {
     }
 
     // Blog categories
-    const blogCats = await $fetch<{ data: any[] }>(`${baseUrl}/items/blog_categories`, {
+    const blogCats = await fetchDirectus<{ data: any[] }>(`${baseUrl}/items/blog_categories`, {
       headers,
       params: { 'fields': 'slug', 'filter[status][_eq]': 'published', 'limit': 100 },
     })
@@ -73,7 +75,7 @@ export default defineSitemapEventHandler(async () => {
     }
 
     // Creative services
-    const services = await $fetch<{ data: any[] }>(`${baseUrl}/items/services`, {
+    const services = await fetchDirectus<{ data: any[] }>(`${baseUrl}/items/services`, {
       headers,
       params: { 'fields': 'url,date_updated', 'filter[status][_eq]': 'published', 'limit': 100 },
     })
@@ -82,7 +84,7 @@ export default defineSitemapEventHandler(async () => {
     }
 
     // Industries
-    const industries = await $fetch<{ data: any[] }>(`${baseUrl}/items/industries`, {
+    const industries = await fetchDirectus<{ data: any[] }>(`${baseUrl}/items/industries`, {
       headers,
       params: { 'fields': 'url,date_updated', 'filter[status][_eq]': 'published', 'limit': 100 },
     })
@@ -91,7 +93,7 @@ export default defineSitemapEventHandler(async () => {
     }
 
     // Team members (from people collection, filtered to team members)
-    const team = await $fetch<{ data: any[] }>(`${baseUrl}/items/people`, {
+    const team = await fetchDirectus<{ data: any[] }>(`${baseUrl}/items/people`, {
       headers,
       params: {
         'fields': 'url,date_updated',

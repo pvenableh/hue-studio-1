@@ -146,6 +146,7 @@ export default defineEventHandler(async (event) => {
   try {
     res = await $fetch<{ data?: any[] }>(`${baseUrl}/items/${name}?${query}`, {
       headers: { Authorization: `Bearer ${token}` },
+      ...directusRetry,
     })
   }
   catch (err: any) {

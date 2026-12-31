@@ -331,11 +331,12 @@ export function useDirectus() {
   async function directusFetch<T>(path: string, params?: URLSearchParams): Promise<T> {
     if (import.meta.server) {
       const url = params ? `${baseUrl}/${path}?${params}` : `${baseUrl}/${path}`
-      return dropHiddenLinks(await $fetch(url, { headers: fetchHeaders })) as T
+      return dropHiddenLinks(await $fetch(url, { headers: fetchHeaders, ...directusRetry })) as T
     }
     // Client-side: proxy through Nuxt server route
     const url = params ? `/api/directus/${path}?${params}` : `/api/directus/${path}`
-    return dropHiddenLinks(await $fetch(url)) as T
+    // The proxy already retries a busy Directus (then answers 502), so only retry connection problems here.
+    return dropHiddenLinks(await $fetch(url, { retry: 1, retryStatusCodes: [408, 429, 500, 504] })) as T
   }
 
   /**
