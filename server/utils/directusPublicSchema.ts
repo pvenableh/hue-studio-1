@@ -94,6 +94,8 @@ const CASE_STUDY: PublicNode = {
     'id', 'status', 'sort', 'title', 'url', 'excerpt', 'featured_image',
     'challenge', 'solution', 'results', 'project_year', 'project_duration', 'project_url',
     'tags', 'featured', 'date_created', 'client', 'organization',
+    // Used by the editorial case study redesign (Rationale view).
+    'rationale', 'outcome_tag', 'rationale_pins',
   ],
   relations: {
     client: CLIENT,
@@ -157,7 +159,6 @@ export const PUBLIC_COLLECTIONS: Readonly<Record<string, PublicCollection>> = {
       },
       services: SERVICES_M2M,
       industries: INDUSTRIES_M2M,
-      images: FILES,
     },
     forced: PUBLISHED,
   },

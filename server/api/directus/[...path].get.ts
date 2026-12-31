@@ -19,6 +19,8 @@
 import { PUBLIC_COLLECTIONS, isPublicPath, type PublicCollection } from '../../utils/directusPublicSchema'
 
 const MAX_LIMIT = 200
+/** Query parsers drop parameters past a limit (1000 in `qs`), which could drop the forced filters. */
+const MAX_PARAMS = 60
 const PATH_RE = /^items\/([a-z][a-z0-9_]*)(?:\/([A-Za-z0-9_-]{1,64}))?$/
 const FILTER_KEY_RE = /^filter((?:\[[A-Za-z0-9_]*\])+)$/
 const OPERATOR_RE = /^_[a-z_]+$/
@@ -47,6 +49,10 @@ function filterFieldPath(key: string): string[] | null {
 function buildQuery(collection: PublicCollection, incoming: URLSearchParams): URLSearchParams {
   const out = new URLSearchParams()
   const forced = collection.forced ?? {}
+  const forcedFields = new Set(Object.keys(forced).map((key) => key.split(/[[\]]/)[1]))
+  // Forced filters go first, so nothing the caller sends can displace them.
+  for (const [key, value] of Object.entries(forced)) out.set(key, value)
+  if ([...incoming.keys()].length > MAX_PARAMS) throw badRequest('Too many parameters')
   let fields: string[] | null = null
 
   for (const [key, value] of incoming) {
@@ -62,7 +68,7 @@ function buildQuery(collection: PublicCollection, incoming: URLSearchParams): UR
         const field = part.trim().replace(/^-/, '')
         if (!isPublicPath(collection, field.split('.'))) throw badRequest(`Sort not allowed: ${field}`)
       }
-      out.append('sort', value)
+      out.set('sort', value)
     }
     else if (key === 'limit') {
       if (!INT_RE.test(value)) throw badRequest('Invalid limit')
@@ -73,7 +79,8 @@ function buildQuery(collection: PublicCollection, incoming: URLSearchParams): UR
       out.set(key, value)
     }
     else if (key.startsWith('filter[')) {
-      if (Object.hasOwn(forced, key)) continue // replaced below
+      // Ignore any caller condition on a forced field, whatever the operator.
+      if (forcedFields.has(key.split(/[[\]]/)[1])) continue
       const path = filterFieldPath(key)
       if (!path) throw badRequest('Invalid filter')
       if (path.length && !isPublicPath(collection, path)) throw badRequest(`Filter not allowed: ${path.join('.')}`)
@@ -88,7 +95,6 @@ function buildQuery(collection: PublicCollection, incoming: URLSearchParams): UR
   // Never fall back to Directus' default of `*`.
   out.set('fields', (fields?.length ? fields : collection.fields).join(','))
   if (!out.has('limit')) out.set('limit', '100')
-  for (const [key, value] of Object.entries(forced)) out.set(key, value)
   return out
 }
 

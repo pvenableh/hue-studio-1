@@ -213,7 +213,8 @@ export interface DirectusBlogPost {
   categories: { blog_categories_id: DirectusBlogCategory | null }[]
   services: { services_id: DirectusService | null }[]
   industries: { industries_id: DirectusIndustry | null }[]
-  images: { directus_files_id: string }[]
+  /** Not a field on `blog` in Directus, so never requested; templates treat it as an optional fallback. */
+  images?: { directus_files_id: string }[]
 }
 
 export interface DirectusTestimonial {
@@ -286,15 +287,40 @@ export interface SubmitMeetingPayload {
   explanation?: string
 }
 
+/** Junction fields that point at an item which can be hidden (unpublished) in Directus. */
+const JUNCTION_KEYS = [
+  'portfolio_id', 'services_id', 'industries_id', 'before_and_afters_id',
+  'blog_categories_id', 'capabilities_id',
+]
+
+/**
+ * When a linked item is unpublished, Directus still returns the junction row but
+ * with `null` in place of the item. Drop those rows so pages see only visible items.
+ */
+function dropHiddenLinks(value: unknown): unknown {
+  if (Array.isArray(value)) {
+    return value
+      .filter((row) => !(row && typeof row === 'object' && JUNCTION_KEYS.some((k) => (row as any)[k] === null)))
+      .map(dropHiddenLinks)
+  }
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, dropHiddenLinks(v)]))
+  }
+  return value
+}
+
 export function useDirectus() {
   const config  = useRuntimeConfig()
   const baseUrl = (config.public.directusUrl as string).replace(/\/$/, '')
   const assetsBase = `${baseUrl}/assets`
 
-  // Auth headers for server-side fetches (token only available server-side via runtimeConfig)
+  // Auth headers for server-side fetches (tokens only available server-side via runtimeConfig).
+  // Same token as the public proxy, so first-load pages and client-side navigation follow the
+  // same published/draft rules set in Directus.
   const fetchHeaders: Record<string, string> = {}
-  if (import.meta.server && config.directusStaticToken) {
-    fetchHeaders['Authorization'] = `Bearer ${config.directusStaticToken}`
+  if (import.meta.server) {
+    const token = config.directusPublicToken || config.directusStaticToken
+    if (token) fetchHeaders['Authorization'] = `Bearer ${token}`
   }
 
   /**
@@ -302,14 +328,14 @@ export function useDirectus() {
    * the static token; on the client proxies through /api/directus/ to avoid
    * CORS issues and keep the token server-side.
    */
-  function directusFetch<T>(path: string, params?: URLSearchParams): Promise<T> {
+  async function directusFetch<T>(path: string, params?: URLSearchParams): Promise<T> {
     if (import.meta.server) {
       const url = params ? `${baseUrl}/${path}?${params}` : `${baseUrl}/${path}`
-      return $fetch<T>(url, { headers: fetchHeaders })
+      return dropHiddenLinks(await $fetch(url, { headers: fetchHeaders })) as T
     }
     // Client-side: proxy through Nuxt server route
     const url = params ? `/api/directus/${path}?${params}` : `/api/directus/${path}`
-    return $fetch<T>(url)
+    return dropHiddenLinks(await $fetch(url)) as T
   }
 
   /**
@@ -386,6 +412,7 @@ export function useDirectus() {
     const params = new URLSearchParams({
       fields: PORTFOLIO_FIELDS,
       'filter[id][_eq]': id,
+      'filter[status][_eq]': 'published',
       limit: '1',
     })
     const res = await directusFetch<{ data: DirectusPortfolioItem[] }>('items/portfolio', params)
@@ -645,7 +672,7 @@ export function useDirectus() {
     })
     const res = await directusFetch<{ data: any[] }>('items/industries_featured_work', params)
     return (res.data ?? [])
-      .filter((r) => r?.item)
+      .filter((r) => r?.item && typeof r.item === 'object')
       .map((r) => ({
         type: r.collection === 'case_studies' ? 'case-study' : 'portfolio',
         sort: r.sort ?? 0,
@@ -792,7 +819,6 @@ export function useDirectus() {
     'categories.blog_categories_id.slug', 'categories.blog_categories_id.color',
     'services.services_id.id', 'services.services_id.name', 'services.services_id.url',
     'industries.industries_id.id', 'industries.industries_id.name', 'industries.industries_id.url',
-    'images.directus_files_id',
   ]
 
   async function fetchBlogPosts(options: {

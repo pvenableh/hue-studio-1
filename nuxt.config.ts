@@ -29,10 +29,10 @@ export default defineNuxtConfig({
   },
 
   runtimeConfig: {
-    // Server-only admin token: form submissions (writes) and SSR fetches.
+    // Server-only token: form submissions (writes) and the sitemap.
     directusStaticToken: process.env.DIRECTUS_STATIC_TOKEN || '',
-    // Read-only token for the public /api/directus proxy. Falls back to the
-    // static token when unset — set this to a least-privilege public role.
+    // Read-only token for all page content (SSR and the /api/directus proxy).
+    // Falls back to the static token when unset — set this to a least-privilege public role.
     directusPublicToken: process.env.DIRECTUS_PUBLIC_TOKEN || '',
     googleServiceAccount: process.env.GOOGLE_SERVICE_ACCOUNT_JSON,
     ga4PropertyId: process.env.GA4_PROPERTY_ID,
